@@ -1,0 +1,36 @@
+[package]
+name = "ontos"
+version = "2.6.0"
+description = "Ontos Dual-Backend Study Studio (Gemini 4 + Zero-Touch Ollama)"
+authors = ["Ontos Contributors"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "ontos_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-http = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }
+# Pin reqwest 0.12 with rustls-tls for broad Rust 1.77+ compatibility and clean Android NDK builds
+# (Note: reqwest 0.13 renamed `rustls-tls` to `rustls`; 0.12 builds cleanly on both older and newest Rust toolchains.)
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-updater = "2"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
